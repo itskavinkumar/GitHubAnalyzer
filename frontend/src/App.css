@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
+﻿@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 
 :root {
   font-family: "DM Sans", sans-serif;
@@ -563,6 +563,32 @@ button:disabled {
   margin-right: 4px;
   color: var(--muted);
   font-size: 10px;
+}
+.history-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.history-heading > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.history-row .clear-history-button {
+  padding: 3px 7px;
+  color: #a994ff;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.history-row .clear-history-button:hover {
+  color: #ffffff;
+  background: rgba(146, 119, 255, 0.15);
 }
 
 .history-row button {
@@ -1304,7 +1330,7 @@ button:disabled {
 }
 
 /* =====================================
-   DEVPULSE AUTHENTICATION & SETTINGS
+   PRECK AUTHENTICATION & SETTINGS
 ===================================== */
 
 /* Common form elements */
@@ -2630,7 +2656,7 @@ body.font-large {
 }
 
 /* =========================================
-   DEVPULSE - PROFESSIONAL REGISTRATION PAGE
+   PRECK - PROFESSIONAL REGISTRATION PAGE
 ========================================= */
 
 .registration-screen {
@@ -3117,7 +3143,7 @@ body.font-large {
 }
 
 /* =========================================
-   DEVPULSE PROFILE PAGE
+   PRECK PROFILE PAGE
 ========================================= */
 
 .profile-edit-panel {

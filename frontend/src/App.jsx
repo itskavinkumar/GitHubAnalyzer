@@ -214,7 +214,7 @@ const [repositories, setRepositories] = useState([]);
 const [events, setEvents] = useState([]);
 const [loading, setLoading] = useState(false);
 const [error, setError] = useState("");
-const [backendOnline, setBackendOnline] = useState(false);
+const [, setBackendOnline] = useState(false);
 const [searchHistory, setSearchHistory] = useState(() => {
 try {
 const saved = JSON.parse(
@@ -710,7 +710,7 @@ const left = 18;
 let y = 20;
 doc.setFont("helvetica", "bold");
 doc.setFontSize(22);
-doc.text("DevPulse Developer Report", left, y);
+doc.text("Preck Developer Report", left, y);
 y += 10;
 doc.setFont("helvetica", "normal");
 doc.setFontSize(10);
@@ -736,11 +736,11 @@ doc.setFont("helvetica", "normal");
 doc.setFontSize(11);
 doc.text(`Comparison rank: ${rank} of ${totalCandidates}`, left, y);
 y += 7;
-doc.text(`DevPulse level: ${level}`, left, y);
+doc.text(`Preck level: ${level}`, left, y);
 y += 7;
 doc.setFont("helvetica", "bold");
 doc.setFontSize(13);
-doc.text(`DevPulse score: ${s.total}/100`, left, y);
+doc.text(`Preck score: ${s.total}/100`, left, y);
 y += 12;
 doc.setFontSize(14);
 doc.text("GitHub Profile Metrics", left, y);
@@ -839,7 +839,7 @@ y += 7;
 doc.setFont("helvetica", "normal");
 doc.setFontSize(10);
 const note = doc.splitTextToSize(
-"The DevPulse score is an experimental indicator calculated from available public GitHub profile, repository and recent event data. It is not a verified measure of coding ability, work quality, experience or hiring suitability. GitHub's public Events API provides only a limited recent activity snapshot.",
+"The Preck score is an experimental indicator calculated from available public GitHub profile, repository and recent event data. It is not a verified measure of coding ability, work quality, experience or hiring suitability. GitHub's public Events API provides only a limited recent activity snapshot.",
 170
 );
 doc.text(note, left, y);
@@ -847,11 +847,11 @@ const safeName = String(p.login || "developer").replace(
 /[^a-z0-9_-]/gi,
 "_"
 );
-doc.save(`DevPulse_Report_${safeName}.pdf`);
+doc.save(`Preck_Report_${safeName}.pdf`);
 };
 // Compact recruiter-facing PDF containing the important details for all candidates.
 const generateCombinedReport = (candidateList = comparisonResults, reportTitle =
-"DevPulse_All_Candidates") => {
+"Preck_All_Candidates") => {
 const people = [...(candidateList || [])]
 .filter((person) => person?.profile && person?.score)
 .sort((a, b) => (b.score?.total || 0) - (a.score?.total || 0));
@@ -863,7 +863,7 @@ let y = 16;
 const addPageHeader = (continued = false) => {
 doc.setFont("helvetica", "bold");
 doc.setFontSize(17);
-doc.text("DevPulse - Candidate Report", margin, 15);
+doc.text("Preck - Candidate Report", margin, 15);
 doc.setFont("helvetica", "normal");
 doc.setFontSize(8);
 doc.text(
@@ -897,7 +897,7 @@ y += 6;
 doc.setFont("helvetica", "normal");
 doc.setFontSize(8);
 doc.text(
-`Total candidates: ${people.length} | Average DevPulse score: ${averageScore.toFixed(1)}/100 |
+`Total candidates: ${people.length} | Average Preck score: ${averageScore.toFixed(1)}/100 |
 Highest score: ${highest.score.total}/100 (@${highest.profile.login})`,
 margin,
 y
@@ -963,7 +963,7 @@ y += 8;
 }
 doc.setFont("helvetica", "bold");
 doc.setFontSize(10);
-doc.text("DevPulse Score Components (each out of 25)", margin, y);
+doc.text("Preck Score Components (each out of 25)", margin, y);
 y += 7;
 doc.setFont("helvetica", "normal");
 doc.setFontSize(8);
@@ -1404,8 +1404,8 @@ Developers: "Developer profile intelligence",
 Repositories: "Repository insights",
 Activity: "Recent GitHub activity",
 Compare: "Compare developers from both selection methods",
-Leaderboard: "Rank candidates by level and DevPulse score",
-Settings: "Customize your DevPulse experience",
+Leaderboard: "Rank candidates by level and Preck score",
+Settings: "Customize your Preck experience",
 Profile: "Manage your personal information"
 };
 // Authentication screen
@@ -1420,8 +1420,8 @@ const renderAuthentication = () => (
 <Activity size={25} />
 </div>
 <div>
-<strong>DevPulse</strong>
-<span>DEVELOPER INTELLIGENCE</span>
+<strong>Preck</strong>
+<span>Precheck</span>
 </div>
 </div>
 <div className="registration-hero-copy">
@@ -1462,12 +1462,12 @@ activity and build a data-driven candidate shortlist.
 </span>
 <span>
 <strong>Candidate leaderboard</strong>
-<small>Organize candidates by DevPulse score.</small>
+<small>Organize candidates by Preck score.</small>
 </span>
 </div>
 </div>
 <div className="registration-brand-footer">
-<span>© {new Date().getFullYear()} DevPulse</span>
+<span>Copyright {new Date().getFullYear()} Preck</span>
 <span>Built for developer intelligence</span>
 </div>
 </div>
@@ -1477,19 +1477,20 @@ activity and build a data-driven candidate shortlist.
 <div className="registration-brand-icon">
 <Activity size={23} />
 </div>
-<strong>DevPulse</strong>
+<strong>Preck</strong>
+<span>Precheck</span>
 </div>
 <div className="registration-form-heading">
 <span className="registration-step">
 {authMode === "login" ? "WELCOME BACK" : authMode === "email"
-? "STEP 01 · EMAIL" : authMode === "verify"
-? "STEP 02 · VERIFICATION" : authMode === "password"
-? "STEP 03 · PASSWORD" : authMode === "forgot-email"
-? "PASSWORD RECOVERY · EMAIL" : authMode === "forgot-verify"
-? "PASSWORD RECOVERY · OTP" : "PASSWORD RECOVERY · NEW PASSWORD"}
+? "STEP 01 | EMAIL" : authMode === "verify"
+? "STEP 02 | VERIFICATION" : authMode === "password"
+? "STEP 03 | PASSWORD" : authMode === "forgot-email"
+? "PASSWORD RECOVERY | EMAIL" : authMode === "forgot-verify"
+? "PASSWORD RECOVERY | OTP" : "PASSWORD RECOVERY | NEW PASSWORD"}
 </span>
 <h2>
-{authMode === "login" ? "Log in to DevPulse" : authMode === "email"
+{authMode === "login" ? "Log in to Preck" : authMode === "email"
 ? "Create your account" : authMode === "verify"
 ? "Verify your email" : authMode === "password" ? "Create your password"
 : authMode === "forgot-email" ? "Reset your password"
@@ -1527,7 +1528,7 @@ Forgot password?
 </div>
 {otpMessage && <div className="registration-notice"><AlertCircle size={16} /><span>{otpMessage}</span></div>}
 <button className="registration-submit" type="submit" disabled={authLoading}>
-{authLoading ? <><LoaderCircle className="spin" size={17} /> Signing in...</> : <>Log in <span>→</span></>}
+{authLoading ? <><LoaderCircle className="spin" size={17} /> Signing in...</> : <>Log in <span>-&gt;</span></>}
 </button></form>)}
 {authMode === "forgot-email" && (
 <form className="registration-form" onSubmit={handleRequestPasswordResetOtp}>
@@ -1540,9 +1541,9 @@ autoComplete="email" required /></div>
 </div>
 {otpMessage && <div className="registration-notice"><AlertCircle size={16} /><span>{otpMessage}</span></div>}
 <button className="registration-submit" type="submit" disabled={authLoading}>
-{authLoading ? <><LoaderCircle className="spin" size={17} /> Sending code...</> : <>Send reset code <span>→</span></>}
+{authLoading ? <><LoaderCircle className="spin" size={17} /> Sending code...</> : <>Send reset code <span>-&gt;</span></>}
 </button>
-<button className="registration-back-button" type="button" onClick={() => { setAuthMode("login"); setOtpMessage(""); setForgotEmail(""); }}>← Back to login</button>
+<button className="registration-back-button" type="button" onClick={() => { setAuthMode("login"); setOtpMessage(""); setForgotEmail(""); }}>Back to login</button>
 </form>
 )}
 {authMode === "forgot-verify" && (
@@ -1559,7 +1560,7 @@ placeholder="000000" inputMode="numeric" maxLength={6} autoComplete="one-time-co
 <button className="registration-submit" type="submit" disabled={authLoading || forgotOtp.length !== 6}>
 {authLoading ? <><LoaderCircle className="spin" size={17} /> Verifying...</> : <>Verify code <CheckCircle2 size={17} /></>}
 </button>
-<button className="registration-back-button" type="button" onClick={() => { setAuthMode("forgot-email"); setForgotOtp(""); setOtpMessage(""); setResetToken(""); }}>← Change email</button>
+<button className="registration-back-button" type="button" onClick={() => { setAuthMode("forgot-email"); setForgotOtp(""); setOtpMessage(""); setResetToken(""); }}>Change email</button>
 </form>
 )}
 {authMode === "forgot-password" && (
@@ -1587,7 +1588,7 @@ autoComplete="new-password" minLength={10} required /></div>
 <button className="registration-back-button" type="button" onClick={() => {
 setAuthMode("forgot-email"); setForgotOtp(""); setResetToken("");
 setNewPassword(""); setConfirmNewPassword(""); setOtpMessage("");
-}}>← Request a new reset code</button>
+}}>Back to email</button>
 </form>
 )}
 
@@ -1615,7 +1616,7 @@ required
 </div>
 )}
 <button className="registration-submit" type="submit" disabled={authLoading}>
-{authLoading ? <><LoaderCircle className="spin" size={17} /> Sending code...</> : <>Continue <span>→</span></>}
+{authLoading ? <><LoaderCircle className="spin" size={17} /> Sending code...</> : <>Continue <span>â†’</span></>}
 </button>
 </form>
 )}
@@ -1665,7 +1666,7 @@ setVerificationToken("");
 setEnteredOtp("");
 }}
 >
-← Change email
+â† Change email
 </button>
 </form>
 )}
@@ -1708,7 +1709,7 @@ required
 )}
 {(authMode === "login" || authMode === "email") && (
 <div className="registration-auth-switch">
-{authMode === "login" ? <><span>New to DevPulse?</span>{" "}
+{authMode === "login" ? <><span>New to Preck?</span>{" "}
 <button type="button" onClick={() => { setAuthMode("email"); setOtpMessage(""); setLoginPassword(""); }}>Create an account</button></>
 : <><span>Already have an account?</span>{" "}
 <button type="button" onClick={() => { setAuthMode("login"); setOtpMessage(""); setRegisterEmail(""); setRegisterPassword(""); setEnteredOtp(""); setVerificationToken(""); }}>Log in</button></>}
@@ -1784,22 +1785,31 @@ disabled={loading}
 </section>
 {renderSearchForm()}
 {searchHistory.length > 0 && (
-<div className="history-row">
-<span>Recent searches</span>
-{searchHistory.map((item) => (
-<button
-type="button"
-key={item}
-onClick={() => fetchDeveloper(item)}
->
-{item}
-</button>
-))}
-</div>
+  <div className="history-row">
+    <div className="history-heading">
+      <span>Recent searches</span>
+      <button
+        type="button"
+        className="clear-history-button"
+        onClick={() => {
+          setSearchHistory([]);
+          localStorage.removeItem("devpulse-search-history");
+        }}
+      >
+        Clear History
+      </button>
+    </div>
+
+    {searchHistory.map((item) => (
+      <button type="button" key={item} onClick={() => fetchDeveloper(item)}>
+        {item}
+      </button>
+    ))}
+  </div>
 )}
 {!profile && !loading && (
 <div className="panel">
-<EmptyState message="Welcome to DevPulse! Enter a GitHub username above to start analyzing a
+<EmptyState message="Welcome to Preck! Enter a GitHub username above to start analyzing a
 developer. Your dashboard will display profile statistics, repositories, activity and performance insights
 here." />
 </div>
@@ -1830,7 +1840,7 @@ Joined {formatDate(profile.created_at)}
 </div>
 <div className="large-score">
 <strong>{score.total}</strong>
-<span>DevPulse score / 100</span>
+<span>Preck score / 100</span>
 </div>
 </div>
 <div className="profile-save-actions">
@@ -1865,7 +1875,7 @@ icon={UsersRound}
 description="GitHub followers"
 />
 <StatCard
-title="DevPulse score"
+title="Preck score"
 value={`${score.total}/100`}
 icon={TrendingUp}
 description="Experimental public activity indicator"
@@ -1999,7 +2009,7 @@ Joined {formatDate(profile.created_at)}
 </div>
 <div className="large-score">
 <strong>{score.total}</strong>
-<span>DevPulse score / 100</span>
+<span>Preck score / 100</span>
 </div>
 </div>
 <div className="profile-save-actions">
@@ -2105,7 +2115,7 @@ rel="noreferrer"
 >
 {event.repo?.name || "GitHub"}
 </a>
-<p>{event.type || "GitHub event"} · {formatDate(event.created_at)}</p>
+<p>{event.type || "GitHub event"} Â· {formatDate(event.created_at)}</p>
 </div>
 </div>
 ))}
@@ -2259,7 +2269,7 @@ autoComplete="off"
 <strong>Ready to compare everyone?</strong>
 <small>
 Dashboard-added profiles and manual usernames will be combined.
-Add 2–60 unique GitHub developers. Duplicate usernames count once.
+Add 2â€“60 unique GitHub developers. Duplicate usernames count once.
 </small>
 </div>
 <button type="submit" disabled={compareLoading}>
@@ -2303,7 +2313,7 @@ rel="noreferrer"
 @{winner.profile.login} <ExternalLink size={13} />
 </a>
 <p>
-Highest DevPulse score among {comparisonResults.length}
+Highest Preck score among {comparisonResults.length}
 {" "}compared developers.
 </p>
 </div>
@@ -2345,7 +2355,7 @@ key={person.profile.login}
 >
 <div className="professional-card-top">
 <span className={`professional-rank rank-${index + 1}`}>
-{index === 0 ? "★ RANK 1" : `RANK ${index + 1}`}
+{index === 0 ? "â˜… RANK 1" : `RANK ${index + 1}`}
 </span>
 {index === 0 && (
 <span className="best-match-label">TOP CANDIDATE</span>
@@ -2375,7 +2385,7 @@ rel="noreferrer"
 </div>
 <div className="professional-score">
 <div>
-<span>DEVPULSE SCORE</span>
+<span>PRECK SCORE</span>
 <strong>{person.score.total}<small>/100</small></strong>
 </div>
 <div className="professional-score-track">
@@ -2566,7 +2576,7 @@ onClick={handleClearSavedCandidates}
 </section>
 <p className="compare-disclaimer">
 <AlertCircle size={15} />
-DevPulse scores and candidate levels are experimental indicators
+Preck scores and candidate levels are experimental indicators
 based on public GitHub data. They do not prove coding ability or
 determine hiring suitability.
 </p>
@@ -2603,7 +2613,7 @@ return (
 <h2>Developer leaderboard</h2>
 <p>
 Developers analyzed through the comparison process and saved as
-candidates, ranked by their DevPulse score.
+candidates, ranked by their Preck score.
 </p>
 </section>
 <div className="panel">
@@ -2628,7 +2638,7 @@ className="secondary-button"
 onClick={() =>
 generateCombinedReport(
 allLeaderboardEntries,
-"DevPulse_Leaderboard_All_Reports"
+"Preck_Leaderboard_All_Reports"
 )
 }
 disabled={allLeaderboardEntries.length === 0}
@@ -2695,7 +2705,7 @@ allLeaderboardEntries.length
 )}
 </div>
 <p className="note">
-Candidate levels and DevPulse scores are experimental indicators
+Candidate levels and Preck scores are experimental indicators
 based on public GitHub profile, repository and recent event data.
 They do not measure actual coding ability or professional skill.
 </p>
@@ -2707,13 +2717,13 @@ const renderSettings = () => (
 <>
 <section className="page-intro">
 <h2>Settings</h2>
-<p>Customize your DevPulse workspace and account preferences.</p>
+<p>Customize your Preck workspace and account preferences.</p>
 </section>
 <div className="settings-layout">
 <div className="settings-card">
 <h3><Palette size={17} /> Appearance</h3>
 <p className="settings-description">
-Choose how DevPulse looks on your device.
+Choose how Preck looks on your device.
 </p>
 <div className="settings-field">
 <label>Theme</label>
@@ -2766,7 +2776,7 @@ Your preferences are saved automatically in this browser.
 </div>
 <div className="settings-card">
 <h3><Lock size={17} /> Account information</h3>
-<p className="settings-description">Your verified DevPulse account.</p>
+<p className="settings-description">Your verified Preck account.</p>
 <div className="settings-row">
 <div>
 <strong>Email</strong>
@@ -2905,7 +2915,7 @@ Your account is protected with backend session authentication.
 </h3>
 
 <p className="settings-description">
-  Permanently delete your DevPulse account and associated account data.
+  Permanently delete your Preck account and associated account data.
   This action cannot be undone.
 </p>
 
@@ -2986,7 +2996,7 @@ const renderProfile = () => (
 <div className="profile-edit-header">
 <div>
 <h3>Personal information</h3>
-<p>Update the details associated with your DevPulse account.</p>
+<p>Update the details associated with your Preck account.</p>
 </div>
 <div className="profile-edit-avatar">
 {profileForm.photo ? (
@@ -3145,8 +3155,8 @@ aria-label="Close navigation"
 <div className="brand">
 <div className="brand-icon"><Activity size={23} /></div>
 <div>
-<strong>DevPulse</strong>
-<span>Developer Intelligence</span>
+<strong>Preck</strong>
+<span>Precheck</span>
 </div>
 </div>
 <div className="nav-label">WORKSPACE</div>
@@ -3172,7 +3182,7 @@ type="button"
 className="nav-item logout-nav-item"
 style={{ color: "#f87171", marginBottom: "12px" }}
 onClick={handleLogout}
-title="Log out of DevPulse"
+title="Log out of Preck"
 >
 <LogOut size={18} />
 <span>Log out</span>
@@ -3199,13 +3209,7 @@ title="Open your profile"
 <small>View and edit profile</small>
 </div>
 </button>
-<div className="backend-status">
-<span className={`status-dot ${backendOnline ? "online" : "offline"}`} />
-<span>
-{backendOnline ? "Backend connected" : "Backend disconnected"}
-</span>
-</div>
-<small>DevPulse · GitHub Analytics</small>
+<small>Preck Â· GitHub Analytics</small>
 </div>
 </aside>
 <main className="main-content">
@@ -3221,21 +3225,6 @@ aria-label="Open menu"
 <h1>{activePage}</h1>
 <p>{pageDescriptions[activePage] || ""}</p>
 </div>
-<div className="topbar-right">
-<span className="topbar-status">
-<span className={`status-dot ${backendOnline ? "online" : "offline"}`} />
-{backendOnline ? "API Online" : "API Offline"}
-</span>
-<a
-className="github-link"
-href="https://github.com"
-target="_blank"
-rel="noreferrer"
-aria-label="Visit GitHub"
->
-<Code2 size={18} />
-</a>
-</div>
 </header>
 <section className="page-content">
 {error && (
@@ -3249,7 +3238,7 @@ aria-label="Visit GitHub"
 : renderPage()}
 </section>
 <footer className="app-footer">
-<span>DevPulse</span>
+<span>Preck</span>
 <span>GitHub Developer Intelligence Platform</span>
 <span>Built with React & Spring Boot</span>
 </footer>
