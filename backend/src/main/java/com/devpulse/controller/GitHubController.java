@@ -11,8 +11,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/github")
-@CrossOrigin(origins = "http://localhost:5173")
-public class GitHubController {
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://github-analyzer-snowy.vercel.app"
+})public class GitHubController {
 
     private final GitHubService gitHubService;
 
