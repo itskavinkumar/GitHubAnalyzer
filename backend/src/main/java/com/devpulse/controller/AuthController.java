@@ -3,6 +3,7 @@ import com.devpulse.dto.DeleteAccountRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.Cookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -72,13 +73,27 @@ private final SecurityContextRepository securityContextRepository;
 }
 @GetMapping("/csrf-token")
 public ResponseEntity<Map<String, String>> getCsrfToken(
+        HttpServletRequest request,
+        HttpServletResponse response,
         CsrfToken csrfToken) {
 
+    Cookie[] cookies = request.getCookies();
+
+    String token = "";
+
+    if (cookies != null) {
+        for (Cookie cookie : cookies) {
+            if ("XSRF-TOKEN".equals(cookie.getName())) {
+                token = cookie.getValue();
+                break;
+            }
+        }
+    }
+
     return ResponseEntity.ok(
-            Map.of("token", csrfToken.getToken())
+            Map.of("token", token)
     );
 }
-
     @PostMapping("/login")
 public ResponseEntity<Map<String, Object>> login(
         @Valid @RequestBody LoginRequest request,
