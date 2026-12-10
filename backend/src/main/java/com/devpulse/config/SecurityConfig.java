@@ -28,11 +28,7 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            .csrf(csrf -> csrf
-    .csrfTokenRepository(
-        CookieCsrfTokenRepository.withHttpOnlyFalse()
-    )
-)
+    .csrf(csrf -> csrf.spa())
 
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
