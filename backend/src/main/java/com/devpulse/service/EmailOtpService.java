@@ -127,13 +127,14 @@ public class EmailOtpService {
             message.setTo(email);
 
             message.setSubject(
-                    "Your DevPulse email verification code"
+                    "Your Preck verification code"
             );
 
             message.setText(
-                    "Your DevPulse verification code is: " + otp
+                    "Your Preck verification code is: " + otp
                     + "\n\nThis code expires in 5 minutes."
-                    + " Do not share it with anyone."
+                    + 
+                    " Do not share it with anyone."
                     + "\nIf you did not request this, you can ignore this email."
             );
 

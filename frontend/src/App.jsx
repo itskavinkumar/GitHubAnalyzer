@@ -1,4 +1,4 @@
-import axios from "axios";
+﻿import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import jsPDF from "jspdf";
 import {
@@ -1127,12 +1127,16 @@ setVerificationToken("");
 setOtpMessage(response.data?.message || "A verification code has been sent to your email.");
 setAuthMode("verify");
 } catch (err) {
-setOtpMessage(
-err.response?.data?.message || err.response?.data?.error ||
-"Unable to send the verification code. Check the backend and email settings, then try again."
-);
+  const message = err.response?.status === 409
+    ? "User already exists. Please login."
+    : err.response?.data?.message ||
+      err.response?.data?.detail ||
+      err.response?.data?.error ||
+      "Unable to send the verification code. Check the backend and email settings, then try again.";
+
+  setOtpMessage(message);
 } finally {
-setAuthLoading(false);
+  setAuthLoading(false);
 }
 };
 
@@ -1616,8 +1620,7 @@ required
 </div>
 )}
 <button className="registration-submit" type="submit" disabled={authLoading}>
-{authLoading ? <><LoaderCircle className="spin" size={17} /> Sending code...</> : <>Continue <span>â†’</span></>}
-</button>
+{authLoading ? <><LoaderCircle className="spin" size={17} /> Sending code...</> : <>Continue</>}</button>
 </form>
 )}
 {authMode === "verify" && (

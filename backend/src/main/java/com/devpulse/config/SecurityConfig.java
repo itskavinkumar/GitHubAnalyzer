@@ -15,7 +15,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 
 @Configuration
@@ -39,6 +39,7 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
     .requestMatchers("/api/auth/change-password").authenticated()
     .requestMatchers("/api/auth/delete-account").authenticated()
     .requestMatchers("/api/auth/**", "/api/health", "/api/health/**").permitAll()
