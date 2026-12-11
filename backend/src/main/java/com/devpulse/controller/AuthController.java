@@ -78,13 +78,28 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token", token));
     }
 
-    @PostMapping("/login")
+        @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
 
         String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        // 1. Check if the user is registered before attempting authentication
+        UserAccount user = userRepository.findByEmail(email)
+                .orElseThrow(() -> {
+                    activityService.record(
+                            null,
+                            email,
+                            "LOGIN_FAILED",
+                            "Login attempt for unregistered email."
+                    );
+                    return new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "No user found Kindly register"
+                    );
+                });
 
         try {
             Authentication authentication = authenticationManager.authenticate(
@@ -96,12 +111,6 @@ public class AuthController {
             SecurityContextHolder.setContext(context);
 
             securityContextRepository.saveContext(context, httpRequest, httpResponse);
-
-            UserAccount user = userRepository.findByEmail(email)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.UNAUTHORIZED,
-                            "Invalid email or password."
-                    ));
 
             activityService.record(
                     user.getUserId(),
@@ -120,10 +129,10 @@ public class AuthController {
             SecurityContextHolder.clearContext();
 
             activityService.record(
-                    null,
+                    user.getUserId(),
                     email,
                     "LOGIN_FAILED",
-                    "Unsuccessful login attempt."
+                    "Invalid password attempt."
             );
 
             throw new ResponseStatusException(
@@ -132,6 +141,7 @@ public class AuthController {
             );
         }
     }
+
 
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(

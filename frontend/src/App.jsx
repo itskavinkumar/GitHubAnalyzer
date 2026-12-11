@@ -1008,10 +1008,19 @@ const handleLogin = async (event) => {
     setOtpMessage("");
     setActivePage("Overview");
     setMobileMenuOpen(false);
-  } catch (err) {
-    setOtpMessage(err.response?.data?.message || err.response?.data?.error ||
-      "Login failed. Check your email and password, then try again.");
-  } finally { setAuthLoading(false); }
+   } catch (err) {
+    const message =
+      err.response?.status === 404
+        ? "No user found Kindly register"
+        : err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Login failed. Check your email and password, then try again.";
+
+    setOtpMessage(message);
+  } finally {
+    setAuthLoading(false);
+  }
+
 };
 
 // Forgot password step 1: request a reset OTP for the registered email.
@@ -1669,7 +1678,7 @@ setVerificationToken("");
 setEnteredOtp("");
 }}
 >
-â† Change email
+ Change email
 </button>
 </form>
 )}
@@ -1719,9 +1728,6 @@ required
 </div>)}
 <div className="registration-security-note">
 <Lock size={14} />
-<span>
-Registration and login are verified by the backend. Passwords are stored as BCrypt hashes in PostgreSQL and are never saved in browser storage.
-</span>
 </div>
 </div>
 </div>
