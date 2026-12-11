@@ -55,9 +55,14 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            .csrf(csrf -> csrf
+                       .csrf(csrf -> csrf
                 .csrfTokenRepository(csrfRepo)
                 .csrfTokenRequestHandler(requestHandler)
+                .ignoringRequestMatchers(
+                    "/api/auth/register/**",
+                    "/api/auth/forgot-password/**",
+                    "/api/auth/login"
+                )
             )
 
             // Forces Spring Security 6 to eagerly generate and send the XSRF-TOKEN cookie
