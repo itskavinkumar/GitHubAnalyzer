@@ -1,53 +1,51 @@
 package com.devpulse.controller;
+
+import com.devpulse.dto.ChangePasswordRequest;
+import com.devpulse.dto.CompleteRegistrationRequest;
 import com.devpulse.dto.DeleteAccountRequest;
+import com.devpulse.dto.LoginRequest;
+import com.devpulse.dto.RequestOtpRequest;
+import com.devpulse.dto.RequestPasswordResetOtpRequest;
+import com.devpulse.dto.ResetPasswordRequest;
+import com.devpulse.dto.VerifyOtpRequest;
+import com.devpulse.dto.VerifyPasswordResetOtpRequest;
+import com.devpulse.entity.UserAccount;
+import com.devpulse.repository.UserAccountRepository;
+import com.devpulse.service.AccountActivityService;
+import com.devpulse.service.AccountDeletionService;
+import com.devpulse.service.EmailOtpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import jakarta.servlet.http.Cookie;
-import org.springframework.security.core.Authentication;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.SecurityContextRepository;
-import com.devpulse.dto.CompleteRegistrationRequest;
-import com.devpulse.dto.RequestOtpRequest;
-import com.devpulse.dto.VerifyOtpRequest;
-import com.devpulse.dto.LoginRequest;
-import com.devpulse.dto.RequestPasswordResetOtpRequest;
-import com.devpulse.dto.VerifyPasswordResetOtpRequest;
-import com.devpulse.dto.ResetPasswordRequest;
-import com.devpulse.dto.ChangePasswordRequest;
-import com.devpulse.entity.UserAccount;
-import com.devpulse.repository.UserAccountRepository;
-import com.devpulse.service.AccountActivityService;
-import com.devpulse.service.EmailOtpService;
-import com.devpulse.service.AccountDeletionService;
-
-
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Locale;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = {
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "https://github-analyzer-snowy.vercel.app"
-})
 public class AuthController {
+
     private final AuthenticationManager authenticationManager;
-private final SecurityContextRepository securityContextRepository;
+    private final SecurityContextRepository securityContextRepository;
     private final EmailOtpService emailOtpService;
     private final UserAccountRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -55,144 +53,118 @@ private final SecurityContextRepository securityContextRepository;
     private final AccountDeletionService accountDeletionService;
 
     public AuthController(
-        EmailOtpService emailOtpService,
-        UserAccountRepository userRepository,
-        PasswordEncoder passwordEncoder,
-        AccountActivityService activityService,
-        AccountDeletionService accountDeletionService,
-        AuthenticationManager authenticationManager,
-        SecurityContextRepository securityContextRepository) {
+            EmailOtpService emailOtpService,
+            UserAccountRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            AccountActivityService activityService,
+            AccountDeletionService accountDeletionService,
+            AuthenticationManager authenticationManager,
+            SecurityContextRepository securityContextRepository) {
 
-    this.emailOtpService = emailOtpService;
-    this.userRepository = userRepository;
-    this.passwordEncoder = passwordEncoder;
-    this.activityService = activityService;
-    this.accountDeletionService = accountDeletionService;
-    this.authenticationManager = authenticationManager;
-    this.securityContextRepository = securityContextRepository;
-}
-@GetMapping("/csrf-token")
-public ResponseEntity<Map<String, String>> getCsrfToken(
-        HttpServletRequest request,
-        HttpServletResponse response,
-        CsrfToken csrfToken) {
+        this.emailOtpService = emailOtpService;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.activityService = activityService;
+        this.accountDeletionService = accountDeletionService;
+        this.authenticationManager = authenticationManager;
+        this.securityContextRepository = securityContextRepository;
+    }
 
-    Cookie[] cookies = request.getCookies();
+    @GetMapping("/csrf-token")
+    public ResponseEntity<Map<String, String>> getCsrfToken(CsrfToken csrfToken) {
+        String token = (csrfToken != null && csrfToken.getToken() != null)
+                ? csrfToken.getToken()
+                : "";
+        return ResponseEntity.ok(Map.of("token", token));
+    }
 
-    String token = "";
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
 
-    if (cookies != null) {
-        for (Cookie cookie : cookies) {
-            if ("XSRF-TOKEN".equals(cookie.getName())) {
-                token = cookie.getValue();
-                break;
-            }
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(email, request.password())
+            );
+
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+
+            securityContextRepository.saveContext(context, httpRequest, httpResponse);
+
+            UserAccount user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.UNAUTHORIZED,
+                            "Invalid email or password."
+                    ));
+
+            activityService.record(
+                    user.getUserId(),
+                    email,
+                    "LOGIN_SUCCESS",
+                    "User logged in successfully."
+            );
+
+            return ResponseEntity.ok(Map.of(
+                    "message", "Login successful.",
+                    "userId", user.getUserId(),
+                    "email", user.getEmail()
+            ));
+
+        } catch (AuthenticationException ex) {
+            SecurityContextHolder.clearContext();
+
+            activityService.record(
+                    null,
+                    email,
+                    "LOGIN_FAILED",
+                    "Unsuccessful login attempt."
+            );
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid email or password."
+            );
         }
     }
 
-    return ResponseEntity.ok(
-            Map.of("token", token)
-    );
-}
-    @PostMapping("/login")
-public ResponseEntity<Map<String, Object>> login(
-        @Valid @RequestBody LoginRequest request,
-        HttpServletRequest httpRequest,
-        HttpServletResponse httpResponse) {
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout(
+            HttpServletRequest request,
+            HttpServletResponse response) {
 
-    String email = request.email().trim().toLowerCase(Locale.ROOT);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-    try {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        email,
-                        request.password()
-                )
-        );
+        if (authentication != null
+                && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal())) {
 
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
+            String email = authentication.getName();
 
-        securityContextRepository.saveContext(
-                context,
-                httpRequest,
-                httpResponse
-        );
-
-        UserAccount user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Invalid email or password."
-                ));
-
-        activityService.record(
-                user.getUserId(),
-                email,
-                "LOGIN_SUCCESS",
-                "User logged in successfully."
-        );
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Login successful.",
-                "userId", user.getUserId(),
-                "email", user.getEmail()
-        ));
-
-    } catch (AuthenticationException ex) {
+            userRepository.findByEmail(email).ifPresent(user ->
+                    activityService.record(
+                            user.getUserId(),
+                            email,
+                            "LOGOUT",
+                            "User logged out successfully."
+                    )
+            );
+        }
 
         SecurityContextHolder.clearContext();
 
-        activityService.record(
-                null,
-                email,
-                "LOGIN_FAILED",
-                "Unsuccessful login attempt."
-        );
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
 
-        throw new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Invalid email or password."
-        );
+        return ResponseEntity.ok(Map.of("message", "Logged out successfully."));
     }
-}
-@PostMapping("/logout")
-public ResponseEntity<Map<String, String>> logout(
-        HttpServletRequest request,
-        HttpServletResponse response) {
-
-    Authentication authentication =
-            SecurityContextHolder.getContext().getAuthentication();
-
-    if (authentication != null
-            && authentication.isAuthenticated()
-            && !"anonymousUser".equals(authentication.getPrincipal())) {
-
-        String email = authentication.getName();
-
-        userRepository.findByEmail(email).ifPresent(user ->
-                activityService.record(
-                        user.getUserId(),
-                        email,
-                        "LOGOUT",
-                        "User logged out successfully."
-                )
-        );
-    }
-
-    SecurityContextHolder.clearContext();
-
-    HttpSession session = request.getSession(false);
-
-    if (session != null) {
-        session.invalidate();
-    }
-
-    return ResponseEntity.ok(Map.of(
-            "message",
-            "Logged out successfully."
-    ));
-}
 
     @PostMapping("/forgot-password/request-otp")
     public ResponseEntity<Map<String, String>> requestPasswordResetOtp(
@@ -295,78 +267,79 @@ public ResponseEntity<Map<String, String>> logout(
                 "message", "Registration completed successfully. You can now log in."
         ));
     }
+
     @PostMapping("/change-password")
-public ResponseEntity<Map<String, String>> changePassword(
-        @Valid @RequestBody ChangePasswordRequest request,
-        Authentication authentication) {
+    public ResponseEntity<Map<String, String>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            Authentication authentication) {
 
-    if (authentication == null
-            || !authentication.isAuthenticated()
-            || "anonymousUser".equals(authentication.getPrincipal())) {
-        throw new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Please log in to change your password."
-        );
-    }
-
-    String email = authentication.getName();
-
-    UserAccount user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new ResponseStatusException(
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Account not found."
-            ));
+                    "Please log in to change your password."
+            );
+        }
 
-    emailOtpService.changePassword(
-            user.getUserId(),
-            request.currentPassword(),
-            request.newPassword()
-    );
+        String email = authentication.getName();
 
-    activityService.record(
-            user.getUserId(),
-            email,
-            "PASSWORD_CHANGED",
-            "Account password changed successfully."
-    );
+        UserAccount user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Account not found."
+                ));
 
-    return ResponseEntity.ok(Map.of(
-            "message",
-            "Password changed successfully."
-    ));
-}
-@DeleteMapping("/delete-account")
-public ResponseEntity<Map<String, String>> deleteAccount(
-        @Valid @RequestBody DeleteAccountRequest request,
-        Authentication authentication,
-        HttpServletRequest httpRequest) {
-
-    if (authentication == null
-            || !authentication.isAuthenticated()
-            || "anonymousUser".equals(authentication.getPrincipal())) {
-
-        throw new ResponseStatusException(
-                HttpStatus.UNAUTHORIZED,
-                "Please log in to delete your account."
+        emailOtpService.changePassword(
+                user.getUserId(),
+                request.currentPassword(),
+                request.newPassword()
         );
+
+        activityService.record(
+                user.getUserId(),
+                email,
+                "PASSWORD_CHANGED",
+                "Account password changed successfully."
+        );
+
+        return ResponseEntity.ok(Map.of(
+                "message",
+                "Password changed successfully."
+        ));
     }
 
-    accountDeletionService.deleteAccount(
-            authentication.getName(),
-            request.currentPassword()
-    );
+    @DeleteMapping("/delete-account")
+    public ResponseEntity<Map<String, String>> deleteAccount(
+            @Valid @RequestBody DeleteAccountRequest request,
+            Authentication authentication,
+            HttpServletRequest httpRequest) {
 
-    SecurityContextHolder.clearContext();
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
 
-    HttpSession session = httpRequest.getSession(false);
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Please log in to delete your account."
+            );
+        }
 
-    if (session != null) {
-        session.invalidate();
+        accountDeletionService.deleteAccount(
+                authentication.getName(),
+                request.currentPassword()
+        );
+
+        SecurityContextHolder.clearContext();
+
+        HttpSession session = httpRequest.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "message",
+                "Your DevPulse account has been permanently deleted."
+        ));
     }
-
-    return ResponseEntity.ok(Map.of(
-            "message",
-            "Your DevPulse account has been permanently deleted."
-    ));
-}
 }
